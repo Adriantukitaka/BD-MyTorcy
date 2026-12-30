@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>TorcyApp</AssemblyName>
+    <RootNamespace>TorcyApp</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Dapper"                   Version="2.1.28" />
+    <PackageReference Include="Microsoft.Data.SqlClient"  Version="5.2.1"  />
+    <PackageReference Include="BCrypt.Net-Next"           Version="4.0.3"  />
+    <PackageReference Include="MongoDB.Driver"            Version="2.28.0" />
+  </ItemGroup>
+</Project>

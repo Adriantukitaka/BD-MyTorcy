@@ -1,0 +1,133 @@
+version: "3.9"
+
+# ============================================================
+#  docker-compose.yml
+#
+#  CAMBIOS vs version anterior:
+#    - Agrega servicio mongodb (puerto 27017)
+#    - mongodb en la misma red torcy_net
+#    - La app se conecta a mongodb por nombre: mongodb:27017
+#    - Los SQL Server NO se conectan a MongoDB
+#      (solo el backend C# lo hace via MongoHelper)
+#
+#  Nodos SQL Server:
+#    central     → puerto 1433  (CentralDB)
+#    sucursal1   → puerto 1434  (SucursalNorteDB)
+#    sucursal2   → puerto 1435  (SucursalSurDB)
+#
+#  MongoDB:
+#    mongodb     → puerto 27017 (TorcyDB)
+#      colecciones (cuando se implementen):
+#        - producto_media
+#        - empleado_media
+#        - compras_documentos
+#        - ventas_documentos
+#        - historial_precios
+#        - sync_error_logs
+#        - reportes_generados
+# ============================================================
+
+services:
+
+  central:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: torcy_central
+    hostname: central
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Admin1234!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - central_data:/var/opt/mssql
+      - ./sql:/sql
+    networks:
+      - torcy_net
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd",
+             "-S", "localhost", "-U", "sa", "-P", "Admin1234!",
+             "-Q", "SELECT 1", "-No"]
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+  sucursal1:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: torcy_sucursal1
+    hostname: sucursal1
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Admin1234!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1434:1433"
+    volumes:
+      - sucursal1_data:/var/opt/mssql
+      - ./sql:/sql
+    networks:
+      - torcy_net
+    depends_on:
+      central:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd",
+             "-S", "localhost", "-U", "sa", "-P", "Admin1234!",
+             "-Q", "SELECT 1", "-No"]
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+  sucursal2:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: torcy_sucursal2
+    hostname: sucursal2
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Admin1234!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1435:1433"
+    volumes:
+      - sucursal2_data:/var/opt/mssql
+      - ./sql:/sql
+    networks:
+      - torcy_net
+    depends_on:
+      central:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd",
+             "-S", "localhost", "-U", "sa", "-P", "Admin1234!",
+             "-Q", "SELECT 1", "-No"]
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+  # ── MongoDB ────────────────────────────────────────────────
+  # Solo el backend C# se conecta aqui, no los SQL Server
+  mongodb:
+    image: mongo:7.0
+    container_name: torcy_mongodb
+    hostname: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - torcy_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  central_data:
+  sucursal1_data:
+  sucursal2_data:
+  mongodb_data:
+
+networks:
+  torcy_net:
+    driver: bridge
