@@ -52,5 +52,4 @@ dotnet run
 
 ## Notas
 
-- Las credenciales (`sa` / `Admin1234!`) son **solo para desarrollo local**. Para cualquier otro entorno, muévelas a variables de entorno o a un gestor de secretos.
-- Los scripts de `sql/migrations/` solo son necesarios para bases creadas antes de estos cambios.
+- Debido a que esr un proyecto de tercer semestre las credenciales (`sa` / `Admin1234!`) son **solo para desarrollo local**. 
